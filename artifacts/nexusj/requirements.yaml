@@ -1,0 +1,25 @@
+packages:
+  "framer-motion": "For smooth page transitions and scroll-triggered animations in the luxury aesthetic"
+  "clsx": "For conditional class merging"
+  "tailwind-merge": "For conflict-free tailwind class merging"
+
+images:
+  - path: "artifacts/nexusj/public/images/hero-banner.png"
+    description: "High-end luxury fashion editorial photography, a male and female model wearing elegant neutral tone clothing in a minimal sunlit architectural space, wide landscape format, very sophisticated, premium, Vogue style"
+    aspect_ratio: "16:9"
+  - path: "artifacts/nexusj/public/images/editorial-1.png"
+    description: "Close up macro detail of premium silk fabric texture and gold jewellery resting on it, warm dramatic lighting, deep brown and amber tones, luxury fashion aesthetic"
+    aspect_ratio: "3:4"
+  - path: "artifacts/nexusj/public/images/logo.png"
+    description: "Minimalist elegant monogram logo 'NJ' for Nexus J in dark brown on transparent background, high fashion serif typography style"
+    aspect_ratio: "1:1"
+  - path: "artifacts/nexusj/public/images/category-men.png"
+    description: "Luxury fashion editorial shot of a man in a tailored wool coat, moody lighting, neutral tones"
+    aspect_ratio: "3:4"
+  - path: "artifacts/nexusj/public/images/category-women.png"
+    description: "Luxury fashion editorial shot of a woman in an elegant silk dress, soft natural lighting"
+    aspect_ratio: "3:4"
+
+notes:
+  - API hooks are imported from @workspace/api-client-react
+  - Session ID is generated via crypto.randomUUID() and stored in localStorage

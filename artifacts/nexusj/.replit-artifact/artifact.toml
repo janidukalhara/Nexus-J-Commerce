@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Nexus J - Fashion E-Commerce"
+version = "1.0.0"
+id = "artifacts/nexusj"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19816
+
+[services.development]
+run = "pnpm --filter @workspace/nexusj run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nexusj", "run", "build" ]
+publicDir = "artifacts/nexusj/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19816"
+BASE_PATH = "/"

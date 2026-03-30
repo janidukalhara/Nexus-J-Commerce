@@ -1,0 +1,128 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "DM Sans",
+      "role": "body"
+    }
+  ],
+  "colors": {
+    "primary": "#2D1408",
+    "accent": "#76391B",
+    "background": "#000000",
+    "textPrimary": "#000000",
+    "link": "#0F172A"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "DM Sans",
+      "heading": "DM Sans"
+    },
+    "fontStacks": {
+      "heading": [
+        "DM Sans",
+        "sans-serif"
+      ],
+      "body": [
+        "DM Sans",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "DM Sans",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "60px",
+      "h2": "56px",
+      "body": "18px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "8px"
+  },
+  "components": {
+    "buttonPrimary": {
+      "background": "#76391B",
+      "textColor": "#FFFFFF",
+      "borderColor": "#76391B",
+      "borderRadius": "6px",
+      "borderRadiusCorners": {
+        "topLeft": "6px",
+        "topRight": "6px",
+        "bottomRight": "6px",
+        "bottomLeft": "6px"
+      },
+      "shadow": "none"
+    },
+    "buttonSecondary": {
+      "background": "#F9F9F9",
+      "textColor": "#222222",
+      "borderColor": "#F2F2F2",
+      "borderRadius": "6px",
+      "borderRadiusCorners": {
+        "topLeft": "6px",
+        "topRight": "6px",
+        "bottomRight": "6px",
+        "bottomLeft": "6px"
+      },
+      "shadow": "none"
+    }
+  },
+  "images": {
+    "logo": "https://marbellamuse.com/wp-content/uploads/2025/05/marbellamuse-logo.svg",
+    "favicon": "https://marbellamuse.com/favicon.ico",
+    "ogImage": "https://marbellamuse.com/wp-content/uploads/2025/11/marbella-muse-og.jpg"
+  },
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Logo rejected: Red flags detected (UI icon). Selected #0 because it is visible, located in the header, and matches the brand name 'Marbella Muse'. It links to the homepage, confirming it as the primary logo.",
+    "confidence": 0.9,
+    "rejected": true,
+    "source": "llm"
+  },
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": 2,
+      "text": "Accept",
+      "reasoning": "Button #2 has a vibrant red/orange color (#76391B) which stands out as a primary call-to-action. The text 'Accept' suggests a decisive action, making it suitable as the primary CTA."
+    },
+    "secondary": {
+      "index": 3,
+      "text": "Deny",
+      "reasoning": "Button #3 has a light background (#F9F9F9) and a less prominent action 'Deny', making it a suitable secondary button. It contrasts with the primary button's color."
+    },
+    "confidence": 0.95
+  },
+  "personality": {
+    "tone": "bold",
+    "energy": "high",
+    "targetAudience": "fashion-conscious individuals"
+  },
+  "designSystem": {
+    "framework": "custom",
+    "componentLibrary": ""
+  },
+  "confidence": {
+    "buttons": 0.95,
+    "colors": 0.9,
+    "overall": 0.925
+  },
+  "__llm_metadata": {
+    "logoSelection": {
+      "llmCalled": true,
+      "llmSucceeded": true,
+      "finalSource": "llm",
+      "rawLogoSelection": {
+        "selectedLogoIndex": 0,
+        "selectedLogoReasoning": "Selected #0 because it is visible, located in the header, and matches the brand name 'Marbella Muse'. It links to the homepage, confirming it as the primary logo.",
+        "confidence": 0.9
+      }
+    },
+    "buttonClassification": {
+      "llmCalled": true,
+      "llmSucceeded": true
+    }
+  }
+}
