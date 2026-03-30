@@ -1,28 +1,24 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 1.0.0
+  version: 2.0.0
   description: Nexus J E-Commerce Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: account
+  - name: admin
   - name: products
-    description: Product management
   - name: categories
-    description: Category management
   - name: cart
-    description: Shopping cart
   - name: orders
-    description: Order management
-  - name: users
-    description: User management
   - name: wishlist
-    description: Wishlist management
   - name: reviews
-    description: Product reviews
+  - name: support
+  - name: promotions
 paths:
   /healthz:
     get:
@@ -36,6 +32,147 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /account/profile:
+    get:
+      operationId: getProfile
+      tags: [account]
+      summary: Get user profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    put:
+      operationId: updateProfile
+      tags: [account]
+      summary: Update user profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /account/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [account]
+      summary: Get customer dashboard data
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+
+  /account/change-password:
+    post:
+      operationId: changePassword
+      tags: [account]
+      summary: Change password
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
 
   /categories:
     get:
@@ -60,29 +197,19 @@ paths:
       parameters:
         - name: categoryId
           in: query
-          schema:
-            type: integer
-        - name: subcategory
-          in: query
-          schema:
-            type: string
+          schema: { type: integer }
         - name: gender
           in: query
-          schema:
-            type: string
-            enum: [men, women, kids, unisex]
+          schema: { type: string }
         - name: search
           in: query
-          schema:
-            type: string
+          schema: { type: string }
         - name: minPrice
           in: query
-          schema:
-            type: number
+          schema: { type: number }
         - name: maxPrice
           in: query
-          schema:
-            type: number
+          schema: { type: number }
         - name: sort
           in: query
           schema:
@@ -90,22 +217,16 @@ paths:
             enum: [price_asc, price_desc, newest, popular]
         - name: page
           in: query
-          schema:
-            type: integer
-            default: 1
+          schema: { type: integer, default: 1 }
         - name: limit
           in: query
-          schema:
-            type: integer
-            default: 24
+          schema: { type: integer, default: 24 }
         - name: featured
           in: query
-          schema:
-            type: boolean
+          schema: { type: boolean }
         - name: newArrival
           in: query
-          schema:
-            type: boolean
+          schema: { type: boolean }
       responses:
         "200":
           description: List of products
@@ -123,8 +244,7 @@ paths:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "200":
           description: Product detail
@@ -139,20 +259,76 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
-  /cart:
+  /products/{id}/track-view:
+    post:
+      operationId: trackProductView
+      tags: [products]
+      summary: Track product view for recommendations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sessionId:
+                  type: string
+                userId:
+                  type: integer
+                  nullable: true
+              required: [sessionId]
+      responses:
+        "200":
+          description: Tracked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /recommendations:
     get:
-      operationId: getCart
-      tags: [cart]
-      summary: Get cart items
+      operationId: getRecommendations
+      tags: [products]
+      summary: Get personalized product recommendations
       parameters:
         - name: sessionId
           in: query
           required: true
-          schema:
-            type: string
+          schema: { type: string }
+        - name: userId
+          in: query
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 8 }
       responses:
         "200":
-          description: Cart contents
+          description: Recommended products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get cart
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Cart
           content:
             application/json:
               schema:
@@ -160,7 +336,7 @@ paths:
     post:
       operationId: addToCart
       tags: [cart]
-      summary: Add item to cart
+      summary: Add to cart
       requestBody:
         required: true
         content:
@@ -175,6 +351,37 @@ paths:
               schema:
                 $ref: "#/components/schemas/Cart"
 
+  /cart/apply-promo:
+    post:
+      operationId: applyPromoCode
+      tags: [cart]
+      summary: Apply promo code to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                sessionId:
+                  type: string
+              required: [code, sessionId]
+      responses:
+        "200":
+          description: Promo applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoValidation"
+        "400":
+          description: Invalid promo code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /cart/{itemId}:
     put:
       operationId: updateCartItem
@@ -184,8 +391,7 @@ paths:
         - name: itemId
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       requestBody:
         required: true
         content:
@@ -202,16 +408,15 @@ paths:
     delete:
       operationId: removeCartItem
       tags: [cart]
-      summary: Remove item from cart
+      summary: Remove cart item
       parameters:
         - name: itemId
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "204":
-          description: Item removed
+          description: Removed
 
   /wishlist:
     get:
@@ -222,11 +427,10 @@ paths:
         - name: sessionId
           in: query
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       responses:
         "200":
-          description: Wishlist items
+          description: Wishlist
           content:
             application/json:
               schema:
@@ -236,7 +440,7 @@ paths:
     post:
       operationId: addToWishlist
       tags: [wishlist]
-      summary: Add product to wishlist
+      summary: Add to wishlist
       requestBody:
         required: true
         content:
@@ -245,7 +449,7 @@ paths:
               $ref: "#/components/schemas/AddToWishlistRequest"
       responses:
         "200":
-          description: Added to wishlist
+          description: Added
           content:
             application/json:
               schema:
@@ -260,31 +464,28 @@ paths:
         - name: productId
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
         - name: sessionId
           in: query
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       responses:
         "204":
-          description: Removed from wishlist
+          description: Removed
 
   /orders:
     get:
       operationId: listOrders
       tags: [orders]
-      summary: List orders for a session
+      summary: List orders
       parameters:
         - name: sessionId
           in: query
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       responses:
         "200":
-          description: List of orders
+          description: Orders
           content:
             application/json:
               schema:
@@ -294,7 +495,7 @@ paths:
     post:
       operationId: createOrder
       tags: [orders]
-      summary: Create a new order
+      summary: Create order
       requestBody:
         required: true
         content:
@@ -313,16 +514,15 @@ paths:
     get:
       operationId: getOrder
       tags: [orders]
-      summary: Get order by ID
+      summary: Get order
       parameters:
         - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "200":
-          description: Order detail
+          description: Order
           content:
             application/json:
               schema:
@@ -338,16 +538,15 @@ paths:
     get:
       operationId: listReviews
       tags: [reviews]
-      summary: List reviews for a product
+      summary: List reviews
       parameters:
         - name: productId
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "200":
-          description: Reviews list
+          description: Reviews
           content:
             application/json:
               schema:
@@ -357,13 +556,12 @@ paths:
     post:
       operationId: createReview
       tags: [reviews]
-      summary: Create a product review
+      summary: Create review
       parameters:
         - name: productId
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       requestBody:
         required: true
         content:
@@ -372,124 +570,663 @@ paths:
               $ref: "#/components/schemas/CreateReviewRequest"
       responses:
         "201":
-          description: Review created
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Review"
 
+  /support/tickets:
+    get:
+      operationId: listTickets
+      tags: [support]
+      summary: List support tickets (own or all if admin)
+      parameters:
+        - name: sessionId
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SupportTicket"
+    post:
+      operationId: createTicket
+      tags: [support]
+      summary: Create support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTicketRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+
+  /support/tickets/{id}:
+    get:
+      operationId: getTicket
+      tags: [support]
+      summary: Get ticket by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+    put:
+      operationId: updateTicket
+      tags: [support]
+      summary: Update ticket status (admin/support)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTicketRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+
+  /admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      tags: [admin]
+      summary: Admin dashboard stats
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Admin dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  /admin/products:
+    get:
+      operationId: adminListProducts
+      tags: [admin]
+      summary: Admin list products
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+    post:
+      operationId: adminCreateProduct
+      tags: [admin]
+      summary: Create product
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCreateProductRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /admin/products/{id}:
+    put:
+      operationId: adminUpdateProduct
+      tags: [admin]
+      summary: Update product
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCreateProductRequest"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: adminDeleteProduct
+      tags: [admin]
+      summary: Delete product
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /admin/orders:
+    get:
+      operationId: adminListOrders
+      tags: [admin]
+      summary: Admin list all orders
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /admin/orders/{id}/status:
+    put:
+      operationId: adminUpdateOrderStatus
+      tags: [admin]
+      summary: Update order status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [pending, confirmed, processing, shipped, delivered, cancelled]
+                trackingNumber:
+                  type: string
+                  nullable: true
+              required: [status]
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /admin/users:
+    get:
+      operationId: adminListUsers
+      tags: [admin]
+      summary: Admin list users
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUsersResponse"
+
+  /admin/users/{id}/role:
+    put:
+      operationId: adminUpdateUserRole
+      tags: [admin]
+      summary: Update user role
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+                  enum: [customer, admin, support]
+              required: [role]
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /admin/reports/sales:
+    get:
+      operationId: getSalesReport
+      tags: [admin]
+      summary: Sales report
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d, 1y]
+            default: 30d
+      responses:
+        "200":
+          description: Sales report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesReport"
+
+  /promotions:
+    get:
+      operationId: listPromotions
+      tags: [promotions]
+      summary: List active promotions
+      responses:
+        "200":
+          description: Promotions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Promotion"
+    post:
+      operationId: createPromotion
+      tags: [promotions]
+      summary: Create promotion (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePromotionRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Promotion"
+
+  /promotions/validate:
+    post:
+      operationId: validatePromoCode
+      tags: [promotions]
+      summary: Validate promo code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                subtotal:
+                  type: number
+              required: [code, subtotal]
+      responses:
+        "200":
+          description: Valid promo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoValidation"
+        "400":
+          description: Invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
+        status: { type: string }
       required: [status]
 
     Error:
       type: object
       properties:
-        message:
-          type: string
+        message: { type: string }
       required: [message]
+
+    MessageResponse:
+      type: object
+      properties:
+        message: { type: string }
+      required: [message]
+
+    RegisterRequest:
+      type: object
+      properties:
+        email: { type: string }
+        password: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+      required: [email, password, firstName, lastName]
+
+    LoginRequest:
+      type: object
+      properties:
+        email: { type: string }
+        password: { type: string }
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string }
+        user:
+          $ref: "#/components/schemas/UserProfile"
+      required: [token, user]
+
+    UserProfile:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+        role:
+          type: string
+          enum: [customer, admin, support]
+        phone: { type: string, nullable: true }
+        defaultShippingAddress:
+          $ref: "#/components/schemas/ShippingAddress"
+          nullable: true
+        createdAt: { type: string, format: date-time }
+      required: [id, email, firstName, lastName, role, createdAt]
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: string, nullable: true }
+        defaultShippingAddress:
+          $ref: "#/components/schemas/ShippingAddress"
+          nullable: true
+
+    ChangePasswordRequest:
+      type: object
+      properties:
+        currentPassword: { type: string }
+        newPassword: { type: string }
+      required: [currentPassword, newPassword]
+
+    Dashboard:
+      type: object
+      properties:
+        recentOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        wishlistItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/WishlistItem"
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        activePromotions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Promotion"
+        totalOrders: { type: integer }
+        totalSpent: { type: number }
+      required: [recentOrders, wishlistItems, recommendations, activePromotions, totalOrders, totalSpent]
+
+    AdminDashboard:
+      type: object
+      properties:
+        totalRevenue: { type: number }
+        totalOrders: { type: integer }
+        totalUsers: { type: integer }
+        totalProducts: { type: integer }
+        recentOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        revenueByDay:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string }
+              revenue: { type: number }
+              orders: { type: integer }
+            required: [date, revenue, orders]
+        topProducts:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: integer }
+              productName: { type: string }
+              totalSold: { type: integer }
+              revenue: { type: number }
+            required: [productId, productName, totalSold, revenue]
+        ordersByStatus:
+          type: array
+          items:
+            type: object
+            properties:
+              status: { type: string }
+              count: { type: integer }
+            required: [status, count]
+        openTickets: { type: integer }
+      required: [totalRevenue, totalOrders, totalUsers, totalProducts, recentOrders, revenueByDay, topProducts, ordersByStatus, openTickets]
+
+    SalesReport:
+      type: object
+      properties:
+        period: { type: string }
+        totalRevenue: { type: number }
+        totalOrders: { type: integer }
+        averageOrderValue: { type: number }
+        revenueByDay:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string }
+              revenue: { type: number }
+              orders: { type: integer }
+            required: [date, revenue, orders]
+        topCategories:
+          type: array
+          items:
+            type: object
+            properties:
+              categoryName: { type: string }
+              revenue: { type: number }
+              orders: { type: integer }
+            required: [categoryName, revenue, orders]
+        topProducts:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: integer }
+              productName: { type: string }
+              totalSold: { type: integer }
+              revenue: { type: number }
+            required: [productId, productName, totalSold, revenue]
+      required: [period, totalRevenue, totalOrders, averageOrderValue, revenueByDay, topCategories, topProducts]
+
+    AdminUsersResponse:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserProfile"
+        total: { type: integer }
+        page: { type: integer }
+        totalPages: { type: integer }
+      required: [users, total, page, totalPages]
+
+    AdminCreateProductRequest:
+      type: object
+      properties:
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string, nullable: true }
+        price: { type: number }
+        salePrice: { type: number, nullable: true }
+        categoryId: { type: integer }
+        gender: { type: string, nullable: true }
+        brand: { type: string, nullable: true }
+        material: { type: string, nullable: true }
+        isFeatured: { type: boolean }
+        isNewArrival: { type: boolean }
+        primaryImageUrl: { type: string, nullable: true }
+        tags:
+          type: array
+          items: { type: string }
+      required: [name, slug, price, categoryId, isFeatured, isNewArrival]
 
     Category:
       type: object
       properties:
-        id:
-          type: integer
-        name:
-          type: string
-        slug:
-          type: string
-        gender:
-          type: string
-          nullable: true
-        imageUrl:
-          type: string
-          nullable: true
-        description:
-          type: string
-          nullable: true
-        productCount:
-          type: integer
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        gender: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        productCount: { type: integer }
       required: [id, name, slug, productCount]
 
     ProductImage:
       type: object
       properties:
-        id:
-          type: integer
-        url:
-          type: string
-        altText:
-          type: string
-          nullable: true
-        isPrimary:
-          type: boolean
+        id: { type: integer }
+        url: { type: string }
+        altText: { type: string, nullable: true }
+        isPrimary: { type: boolean }
       required: [id, url, isPrimary]
 
     ProductVariant:
       type: object
       properties:
-        id:
-          type: integer
-        size:
-          type: string
-          nullable: true
-        color:
-          type: string
-          nullable: true
-        colorHex:
-          type: string
-          nullable: true
-        stock:
-          type: integer
-        sku:
-          type: string
+        id: { type: integer }
+        size: { type: string, nullable: true }
+        color: { type: string, nullable: true }
+        colorHex: { type: string, nullable: true }
+        stock: { type: integer }
+        sku: { type: string }
       required: [id, stock, sku]
 
     Product:
       type: object
       properties:
-        id:
-          type: integer
-        name:
-          type: string
-        slug:
-          type: string
-        price:
-          type: number
-        salePrice:
-          type: number
-          nullable: true
-        categoryId:
-          type: integer
-        categoryName:
-          type: string
-        gender:
-          type: string
-          nullable: true
-        brand:
-          type: string
-          nullable: true
-        isFeatured:
-          type: boolean
-        isNewArrival:
-          type: boolean
-        rating:
-          type: number
-          nullable: true
-        reviewCount:
-          type: integer
-        primaryImage:
-          type: string
-          nullable: true
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        price: { type: number }
+        salePrice: { type: number, nullable: true }
+        categoryId: { type: integer }
+        categoryName: { type: string }
+        gender: { type: string, nullable: true }
+        brand: { type: string, nullable: true }
+        isFeatured: { type: boolean }
+        isNewArrival: { type: boolean }
+        rating: { type: number, nullable: true }
+        reviewCount: { type: integer }
+        primaryImage: { type: string, nullable: true }
         tags:
           type: array
-          items:
-            type: string
+          items: { type: string }
       required: [id, name, slug, price, categoryId, categoryName, isFeatured, isNewArrival, reviewCount]
 
     ProductDetail:
@@ -497,15 +1234,9 @@ components:
         - $ref: "#/components/schemas/Product"
         - type: object
           properties:
-            description:
-              type: string
-              nullable: true
-            material:
-              type: string
-              nullable: true
-            careInstructions:
-              type: string
-              nullable: true
+            description: { type: string, nullable: true }
+            material: { type: string, nullable: true }
+            careInstructions: { type: string, nullable: true }
             images:
               type: array
               items:
@@ -527,43 +1258,25 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Product"
-        total:
-          type: integer
-        page:
-          type: integer
-        limit:
-          type: integer
-        totalPages:
-          type: integer
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+        totalPages: { type: integer }
       required: [products, total, page, limit, totalPages]
 
     CartItem:
       type: object
       properties:
-        id:
-          type: integer
-        productId:
-          type: integer
-        productName:
-          type: string
-        productImage:
-          type: string
-          nullable: true
-        variantId:
-          type: integer
-          nullable: true
-        size:
-          type: string
-          nullable: true
-        color:
-          type: string
-          nullable: true
-        price:
-          type: number
-        quantity:
-          type: integer
-        subtotal:
-          type: number
+        id: { type: integer }
+        productId: { type: integer }
+        productName: { type: string }
+        productImage: { type: string, nullable: true }
+        variantId: { type: integer, nullable: true }
+        size: { type: string, nullable: true }
+        color: { type: string, nullable: true }
+        price: { type: number }
+        quantity: { type: integer }
+        subtotal: { type: number }
       required: [id, productId, productName, price, quantity, subtotal]
 
     Cart:
@@ -573,189 +1286,228 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CartItem"
-        itemCount:
-          type: integer
-        subtotal:
-          type: number
-        shipping:
-          type: number
-        total:
-          type: number
-      required: [items, itemCount, subtotal, shipping, total]
+        itemCount: { type: integer }
+        subtotal: { type: number }
+        discount: { type: number }
+        shipping: { type: number }
+        total: { type: number }
+        promoCode: { type: string, nullable: true }
+      required: [items, itemCount, subtotal, discount, shipping, total]
 
     AddToCartRequest:
       type: object
       properties:
-        sessionId:
-          type: string
-        productId:
-          type: integer
-        variantId:
-          type: integer
-          nullable: true
-        quantity:
-          type: integer
+        sessionId: { type: string }
+        productId: { type: integer }
+        variantId: { type: integer, nullable: true }
+        quantity: { type: integer }
       required: [sessionId, productId, quantity]
 
     UpdateCartItemRequest:
       type: object
       properties:
-        quantity:
-          type: integer
+        quantity: { type: integer }
       required: [quantity]
+
+    PromoValidation:
+      type: object
+      properties:
+        valid: { type: boolean }
+        code: { type: string }
+        discountType: { type: string, enum: [percentage, fixed] }
+        discountValue: { type: number }
+        discountAmount: { type: number }
+        message: { type: string }
+      required: [valid, code, discountType, discountValue, discountAmount, message]
 
     WishlistItem:
       type: object
       properties:
-        id:
-          type: integer
-        productId:
-          type: integer
-        productName:
-          type: string
-        productImage:
-          type: string
-          nullable: true
-        price:
-          type: number
-        salePrice:
-          type: number
-          nullable: true
-        sessionId:
-          type: string
+        id: { type: integer }
+        productId: { type: integer }
+        productName: { type: string }
+        productImage: { type: string, nullable: true }
+        price: { type: number }
+        salePrice: { type: number, nullable: true }
+        sessionId: { type: string }
       required: [id, productId, productName, price, sessionId]
 
     AddToWishlistRequest:
       type: object
       properties:
-        sessionId:
-          type: string
-        productId:
-          type: integer
+        sessionId: { type: string }
+        productId: { type: integer }
       required: [sessionId, productId]
 
     OrderItem:
       type: object
       properties:
-        id:
-          type: integer
-        productId:
-          type: integer
-        productName:
-          type: string
-        productImage:
-          type: string
-          nullable: true
-        quantity:
-          type: integer
-        price:
-          type: number
-        size:
-          type: string
-          nullable: true
-        color:
-          type: string
-          nullable: true
+        id: { type: integer }
+        productId: { type: integer }
+        productName: { type: string }
+        productImage: { type: string, nullable: true }
+        quantity: { type: integer }
+        price: { type: number }
+        size: { type: string, nullable: true }
+        color: { type: string, nullable: true }
       required: [id, productId, productName, quantity, price]
 
     ShippingAddress:
       type: object
       properties:
-        fullName:
-          type: string
-        email:
-          type: string
-        phone:
-          type: string
-        addressLine1:
-          type: string
-        addressLine2:
-          type: string
-          nullable: true
-        city:
-          type: string
-        state:
-          type: string
-        postalCode:
-          type: string
-        country:
-          type: string
+        fullName: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        addressLine1: { type: string }
+        addressLine2: { type: string, nullable: true }
+        city: { type: string }
+        state: { type: string }
+        postalCode: { type: string }
+        country: { type: string }
       required: [fullName, email, phone, addressLine1, city, state, postalCode, country]
 
     Order:
       type: object
       properties:
-        id:
-          type: integer
-        orderNumber:
-          type: string
-        sessionId:
-          type: string
+        id: { type: integer }
+        orderNumber: { type: string }
+        sessionId: { type: string }
+        userId: { type: integer, nullable: true }
         status:
           type: string
           enum: [pending, confirmed, processing, shipped, delivered, cancelled]
+        trackingNumber: { type: string, nullable: true }
         items:
           type: array
           items:
             $ref: "#/components/schemas/OrderItem"
         shippingAddress:
           $ref: "#/components/schemas/ShippingAddress"
-        subtotal:
-          type: number
-        shipping:
-          type: number
-        total:
-          type: number
-        createdAt:
-          type: string
-          format: date-time
-      required: [id, orderNumber, sessionId, status, items, shippingAddress, subtotal, shipping, total, createdAt]
+        subtotal: { type: number }
+        discount: { type: number }
+        shipping: { type: number }
+        total: { type: number }
+        promoCode: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+      required: [id, orderNumber, sessionId, status, items, shippingAddress, subtotal, discount, shipping, total, createdAt]
 
     CreateOrderRequest:
       type: object
       properties:
-        sessionId:
-          type: string
+        sessionId: { type: string }
+        userId: { type: integer, nullable: true }
         shippingAddress:
           $ref: "#/components/schemas/ShippingAddress"
-        paymentMethod:
-          type: string
-          enum: [card, cod]
+        paymentMethod: { type: string, enum: [card, cod] }
+        promoCode: { type: string, nullable: true }
       required: [sessionId, shippingAddress, paymentMethod]
 
     Review:
       type: object
       properties:
-        id:
-          type: integer
-        productId:
-          type: integer
-        authorName:
-          type: string
-        rating:
-          type: integer
-        title:
-          type: string
-          nullable: true
-        body:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
+        id: { type: integer }
+        productId: { type: integer }
+        authorName: { type: string }
+        rating: { type: integer }
+        title: { type: string, nullable: true }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
       required: [id, productId, authorName, rating, body, createdAt]
 
     CreateReviewRequest:
       type: object
       properties:
-        authorName:
-          type: string
-        rating:
-          type: integer
-        title:
-          type: string
-          nullable: true
-        body:
-          type: string
-        sessionId:
-          type: string
+        authorName: { type: string }
+        rating: { type: integer }
+        title: { type: string, nullable: true }
+        body: { type: string }
+        sessionId: { type: string }
       required: [authorName, rating, body, sessionId]
+
+    SupportTicket:
+      type: object
+      properties:
+        id: { type: integer }
+        ticketNumber: { type: string }
+        sessionId: { type: string }
+        userId: { type: integer, nullable: true }
+        category:
+          type: string
+          enum: [inquiry, complaint, feedback, return, other]
+        subject: { type: string }
+        description: { type: string }
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+        orderId: { type: integer, nullable: true }
+        assignedTo: { type: integer, nullable: true }
+        customerName: { type: string }
+        customerEmail: { type: string }
+        resolution: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, ticketNumber, sessionId, category, subject, description, status, priority, customerName, customerEmail, createdAt, updatedAt]
+
+    CreateTicketRequest:
+      type: object
+      properties:
+        sessionId: { type: string }
+        userId: { type: integer, nullable: true }
+        category:
+          type: string
+          enum: [inquiry, complaint, feedback, return, other]
+        subject: { type: string }
+        description: { type: string }
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+        orderId: { type: integer, nullable: true }
+        customerName: { type: string }
+        customerEmail: { type: string }
+      required: [sessionId, category, subject, description, priority, customerName, customerEmail]
+
+    UpdateTicketRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        assignedTo: { type: integer, nullable: true }
+        resolution: { type: string, nullable: true }
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+
+    Promotion:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        discountType: { type: string, enum: [percentage, fixed] }
+        discountValue: { type: number }
+        minOrderValue: { type: number, nullable: true }
+        maxUses: { type: integer, nullable: true }
+        usedCount: { type: integer }
+        isActive: { type: boolean }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, title, discountType, discountValue, usedCount, isActive, createdAt]
+
+    CreatePromotionRequest:
+      type: object
+      properties:
+        code: { type: string }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        discountType: { type: string, enum: [percentage, fixed] }
+        discountValue: { type: number }
+        minOrderValue: { type: number, nullable: true }
+        maxUses: { type: integer, nullable: true }
+        isActive: { type: boolean }
+        expiresAt: { type: string, format: date-time, nullable: true }
+      required: [code, title, discountType, discountValue, isActive]

@@ -3,15 +3,13 @@
  * Do not edit manually.
  * Api
  * Nexus J E-Commerce Platform API
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 2.0.0
  */
-import type { ListProductsGender } from "./listProductsGender";
 import type { ListProductsSort } from "./listProductsSort";
 
 export type ListProductsParams = {
   categoryId?: number;
-  subcategory?: string;
-  gender?: ListProductsGender;
+  gender?: string;
   search?: string;
   minPrice?: number;
   maxPrice?: number;

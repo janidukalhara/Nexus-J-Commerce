@@ -3,25 +3,52 @@
  * Do not edit manually.
  * Api
  * Nexus J E-Commerce Platform API
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 2.0.0
  */
 
 export * from "./addToCartRequest";
 export * from "./addToWishlistRequest";
+export * from "./adminCreateProductRequest";
+export * from "./adminDashboard";
+export * from "./adminDashboardOrdersByStatusItem";
+export * from "./adminDashboardRevenueByDayItem";
+export * from "./adminDashboardTopProductsItem";
+export * from "./adminListOrdersParams";
+export * from "./adminListProductsParams";
+export * from "./adminListUsersParams";
+export * from "./adminUpdateOrderStatusBody";
+export * from "./adminUpdateOrderStatusBodyStatus";
+export * from "./adminUpdateUserRoleBody";
+export * from "./adminUpdateUserRoleBodyRole";
+export * from "./adminUsersResponse";
+export * from "./applyPromoCodeBody";
+export * from "./authResponse";
 export * from "./cart";
 export * from "./cartItem";
 export * from "./category";
+export * from "./changePasswordRequest";
 export * from "./createOrderRequest";
 export * from "./createOrderRequestPaymentMethod";
+export * from "./createPromotionRequest";
+export * from "./createPromotionRequestDiscountType";
 export * from "./createReviewRequest";
+export * from "./createTicketRequest";
+export * from "./createTicketRequestCategory";
+export * from "./createTicketRequestPriority";
+export * from "./dashboard";
 export * from "./error";
 export * from "./getCartParams";
+export * from "./getRecommendationsParams";
+export * from "./getSalesReportParams";
+export * from "./getSalesReportPeriod";
 export * from "./getWishlistParams";
 export * from "./healthStatus";
 export * from "./listOrdersParams";
-export * from "./listProductsGender";
 export * from "./listProductsParams";
 export * from "./listProductsSort";
+export * from "./listTicketsParams";
+export * from "./loginRequest";
+export * from "./messageResponse";
 export * from "./order";
 export * from "./orderItem";
 export * from "./orderStatus";
@@ -30,8 +57,29 @@ export * from "./productDetail";
 export * from "./productImage";
 export * from "./productListResponse";
 export * from "./productVariant";
+export * from "./promotion";
+export * from "./promotionDiscountType";
+export * from "./promoValidation";
+export * from "./promoValidationDiscountType";
+export * from "./registerRequest";
 export * from "./removeFromWishlistParams";
 export * from "./review";
+export * from "./salesReport";
+export * from "./salesReportRevenueByDayItem";
+export * from "./salesReportTopCategoriesItem";
+export * from "./salesReportTopProductsItem";
 export * from "./shippingAddress";
+export * from "./supportTicket";
+export * from "./supportTicketCategory";
+export * from "./supportTicketPriority";
+export * from "./supportTicketStatus";
+export * from "./trackProductViewBody";
 export * from "./updateCartItemRequest";
+export * from "./updateProfileRequest";
+export * from "./updateTicketRequest";
+export * from "./updateTicketRequestPriority";
+export * from "./updateTicketRequestStatus";
+export * from "./userProfile";
+export * from "./userProfileRole";
+export * from "./validatePromoCodeBody";
 export * from "./wishlistItem";

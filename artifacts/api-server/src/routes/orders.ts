@@ -7,8 +7,9 @@ import {
   productsTable,
   productImagesTable,
   productVariantsTable,
+  promotionsTable,
 } from "@workspace/db/schema";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, sql } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -43,6 +44,7 @@ router.get("/orders", async (req, res) => {
       ...o,
       subtotal: parseFloat(o.subtotal as unknown as string),
       shipping: parseFloat(o.shipping as unknown as string),
+      discount: parseFloat((o.discount ?? "0") as unknown as string),
       total: parseFloat(o.total as unknown as string),
       items: (itemMap[o.id] ?? []).map((i) => ({
         ...i,
@@ -59,7 +61,7 @@ router.get("/orders", async (req, res) => {
 
 router.post("/orders", async (req, res) => {
   try {
-    const { sessionId, shippingAddress, paymentMethod } = req.body;
+    const { sessionId, userId, shippingAddress, paymentMethod, promoCode } = req.body;
     if (!sessionId || !shippingAddress || !paymentMethod) {
       return res.status(400).json({ message: "sessionId, shippingAddress, and paymentMethod required" });
     }
@@ -111,8 +113,33 @@ router.post("/orders", async (req, res) => {
       return sum + price * item.quantity;
     }, 0);
 
+    // Apply promo code discount
+    let discount = 0;
+    let appliedPromoCode: string | null = null;
+    if (promoCode) {
+      const now = new Date();
+      const [promo] = await db.select().from(promotionsTable)
+        .where(and(
+          eq(promotionsTable.code, promoCode.toUpperCase()),
+          eq(promotionsTable.isActive, true),
+          sql`(${promotionsTable.expiresAt} IS NULL OR ${promotionsTable.expiresAt} > ${now})`
+        )).limit(1);
+
+      if (promo) {
+        const minOrderValue = promo.minOrderValue ? parseFloat(promo.minOrderValue as unknown as string) : 0;
+        if (subtotal >= minOrderValue && (promo.maxUses === null || promo.usedCount < promo.maxUses)) {
+          const dv = parseFloat(promo.discountValue as unknown as string);
+          discount = promo.discountType === "percentage"
+            ? Math.min(subtotal * (dv / 100), subtotal)
+            : Math.min(dv, subtotal);
+          appliedPromoCode = promo.code;
+          await db.update(promotionsTable).set({ usedCount: promo.usedCount + 1 }).where(eq(promotionsTable.id, promo.id));
+        }
+      }
+    }
+
     const shipping = subtotal < SHIPPING_THRESHOLD ? SHIPPING_COST : 0;
-    const total = subtotal + shipping;
+    const total = subtotal - discount + shipping;
 
     const orderNumber = `NXJ-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
@@ -121,10 +148,13 @@ router.post("/orders", async (req, res) => {
       .values({
         orderNumber,
         sessionId,
+        userId: userId ?? null,
         status: "confirmed",
         shippingAddress,
         paymentMethod,
+        promoCode: appliedPromoCode,
         subtotal: subtotal.toFixed(2),
+        discount: discount.toFixed(2),
         shipping: shipping.toFixed(2),
         total: total.toFixed(2),
       })
@@ -154,6 +184,7 @@ router.post("/orders", async (req, res) => {
     res.status(201).json({
       ...order,
       subtotal,
+      discount,
       shipping,
       total,
       items: insertedItems.map((i) => ({
@@ -181,6 +212,7 @@ router.get("/orders/:id", async (req, res) => {
       ...order,
       subtotal: parseFloat(order.subtotal as unknown as string),
       shipping: parseFloat(order.shipping as unknown as string),
+      discount: parseFloat((order.discount ?? "0") as unknown as string),
       total: parseFloat(order.total as unknown as string),
       items: items.map((i) => ({
         ...i,

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Nexus J E-Commerce Platform API
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 2.0.0
  */
 import type { OrderItem } from "./orderItem";
 import type { OrderStatus } from "./orderStatus";
@@ -13,11 +13,15 @@ export interface Order {
   id: number;
   orderNumber: string;
   sessionId: string;
+  userId?: number | null;
   status: OrderStatus;
+  trackingNumber?: string | null;
   items: OrderItem[];
   shippingAddress: ShippingAddress;
   subtotal: number;
+  discount: number;
   shipping: number;
   total: number;
+  promoCode?: string | null;
   createdAt: Date;
 }

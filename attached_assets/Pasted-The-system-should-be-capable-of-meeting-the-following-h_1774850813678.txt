@@ -1,0 +1,22 @@
+The system should be capable of meeting the following high-level objectives.
+•	Provide a centralized product catalogue where customers can browse, search, and filter products by category, brand, price, and availability.
+•	Support order management, including adding items to a cart, checking out, processing payments, and tracking order status.
+•	Enable customer relationship management, including handling inquiries, complaints, feedback, and returns through a dedicated help desk.
+•	Offer features to promote user engagement, such as product reviews, ratings, wish lists, and personalized recommendations.
+It is also noted that the intended software should facilitate the following features.
+•	Customers must register using valid email addresses. Upon registration, users should complete their profile with name, shipping address, contact details, and payment preferences.
+•	A personalized dashboard for customers showing order history, recommended products, active promotions, and wish list items.
+•	Allow customers to search and filter products, view detailed product descriptions, images, and pricing, and compare similar items.
+•	Enable customers to add products to a shopping cart, place orders, and make payments using secure online payment gateways.
+•	Provide order tracking with real-time updates on order status, shipping, and delivery.
+•	Allow customers to submit feedback, rate products, or report issues with orders or products.
+•	Provide inventory management tools for administrators to update stock levels, add new products, manage pricing, and track product availability.
+•	Enable administrators to generate sales reports, monitor user activity, and analyse trends for business insights.
+•	Optional integration with third-party logistics, payment gateways, and marketing platforms.
+1.	The system should have two components. 
+a.	A back-end server application responsible for authentication, product management, order processing, payment handling, and persistent storage.
+b.	A front-end client application that is responsive, accessible on web and mobile devices, and offers a smooth shopping experience.
+2.	Duplicate customer accounts must be prevented.
+3.	Role-based access control must be enforced for customers, administrators, and support staff
+4.	The platform must support mobile responsiveness, cross-browser compatibility, and scalability for growing traffic.
+5.	The system must ensure data security and privacy protection.

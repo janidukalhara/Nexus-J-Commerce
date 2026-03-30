@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Nexus J E-Commerce Platform API
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 2.0.0
  */
 export interface HealthStatus {
   status: string;
@@ -11,6 +11,252 @@ export interface HealthStatus {
 
 export interface Error {
   message: string;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export type UserProfileRole =
+  (typeof UserProfileRole)[keyof typeof UserProfileRole];
+
+export const UserProfileRole = {
+  customer: "customer",
+  admin: "admin",
+  support: "support",
+} as const;
+
+export interface ShippingAddress {
+  fullName: string;
+  email: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string | null;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+}
+
+export interface UserProfile {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: UserProfileRole;
+  phone?: string | null;
+  defaultShippingAddress?: ShippingAddress | null;
+  createdAt: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: UserProfile;
+}
+
+export interface UpdateProfileRequest {
+  firstName?: string;
+  lastName?: string;
+  phone?: string | null;
+  defaultShippingAddress?: ShippingAddress | null;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
+
+export const OrderStatus = {
+  pending: "pending",
+  confirmed: "confirmed",
+  processing: "processing",
+  shipped: "shipped",
+  delivered: "delivered",
+  cancelled: "cancelled",
+} as const;
+
+export interface OrderItem {
+  id: number;
+  productId: number;
+  productName: string;
+  productImage?: string | null;
+  quantity: number;
+  price: number;
+  size?: string | null;
+  color?: string | null;
+}
+
+export interface Order {
+  id: number;
+  orderNumber: string;
+  sessionId: string;
+  userId?: number | null;
+  status: OrderStatus;
+  trackingNumber?: string | null;
+  items: OrderItem[];
+  shippingAddress: ShippingAddress;
+  subtotal: number;
+  discount: number;
+  shipping: number;
+  total: number;
+  promoCode?: string | null;
+  createdAt: string;
+}
+
+export interface WishlistItem {
+  id: number;
+  productId: number;
+  productName: string;
+  productImage?: string | null;
+  price: number;
+  salePrice?: number | null;
+  sessionId: string;
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  slug: string;
+  price: number;
+  salePrice?: number | null;
+  categoryId: number;
+  categoryName: string;
+  gender?: string | null;
+  brand?: string | null;
+  isFeatured: boolean;
+  isNewArrival: boolean;
+  rating?: number | null;
+  reviewCount: number;
+  primaryImage?: string | null;
+  tags?: string[];
+}
+
+export type PromotionDiscountType =
+  (typeof PromotionDiscountType)[keyof typeof PromotionDiscountType];
+
+export const PromotionDiscountType = {
+  percentage: "percentage",
+  fixed: "fixed",
+} as const;
+
+export interface Promotion {
+  id: number;
+  code: string;
+  title: string;
+  description?: string | null;
+  discountType: PromotionDiscountType;
+  discountValue: number;
+  minOrderValue?: number | null;
+  maxUses?: number | null;
+  usedCount: number;
+  isActive: boolean;
+  expiresAt?: string | null;
+  createdAt: string;
+}
+
+export interface Dashboard {
+  recentOrders: Order[];
+  wishlistItems: WishlistItem[];
+  recommendations: Product[];
+  activePromotions: Promotion[];
+  totalOrders: number;
+  totalSpent: number;
+}
+
+export type AdminDashboardRevenueByDayItem = {
+  date: string;
+  revenue: number;
+  orders: number;
+};
+
+export type AdminDashboardTopProductsItem = {
+  productId: number;
+  productName: string;
+  totalSold: number;
+  revenue: number;
+};
+
+export type AdminDashboardOrdersByStatusItem = {
+  status: string;
+  count: number;
+};
+
+export interface AdminDashboard {
+  totalRevenue: number;
+  totalOrders: number;
+  totalUsers: number;
+  totalProducts: number;
+  recentOrders: Order[];
+  revenueByDay: AdminDashboardRevenueByDayItem[];
+  topProducts: AdminDashboardTopProductsItem[];
+  ordersByStatus: AdminDashboardOrdersByStatusItem[];
+  openTickets: number;
+}
+
+export type SalesReportRevenueByDayItem = {
+  date: string;
+  revenue: number;
+  orders: number;
+};
+
+export type SalesReportTopCategoriesItem = {
+  categoryName: string;
+  revenue: number;
+  orders: number;
+};
+
+export type SalesReportTopProductsItem = {
+  productId: number;
+  productName: string;
+  totalSold: number;
+  revenue: number;
+};
+
+export interface SalesReport {
+  period: string;
+  totalRevenue: number;
+  totalOrders: number;
+  averageOrderValue: number;
+  revenueByDay: SalesReportRevenueByDayItem[];
+  topCategories: SalesReportTopCategoriesItem[];
+  topProducts: SalesReportTopProductsItem[];
+}
+
+export interface AdminUsersResponse {
+  users: UserProfile[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+export interface AdminCreateProductRequest {
+  name: string;
+  slug: string;
+  description?: string | null;
+  price: number;
+  salePrice?: number | null;
+  categoryId: number;
+  gender?: string | null;
+  brand?: string | null;
+  material?: string | null;
+  isFeatured: boolean;
+  isNewArrival: boolean;
+  primaryImageUrl?: string | null;
+  tags?: string[];
 }
 
 export interface Category {
@@ -37,24 +283,6 @@ export interface ProductVariant {
   colorHex?: string | null;
   stock: number;
   sku: string;
-}
-
-export interface Product {
-  id: number;
-  name: string;
-  slug: string;
-  price: number;
-  salePrice?: number | null;
-  categoryId: number;
-  categoryName: string;
-  gender?: string | null;
-  brand?: string | null;
-  isFeatured: boolean;
-  isNewArrival: boolean;
-  rating?: number | null;
-  reviewCount: number;
-  primaryImage?: string | null;
-  tags?: string[];
 }
 
 export type ProductDetail = Product & {
@@ -91,8 +319,10 @@ export interface Cart {
   items: CartItem[];
   itemCount: number;
   subtotal: number;
+  discount: number;
   shipping: number;
   total: number;
+  promoCode?: string | null;
 }
 
 export interface AddToCartRequest {
@@ -106,66 +336,26 @@ export interface UpdateCartItemRequest {
   quantity: number;
 }
 
-export interface WishlistItem {
-  id: number;
-  productId: number;
-  productName: string;
-  productImage?: string | null;
-  price: number;
-  salePrice?: number | null;
-  sessionId: string;
+export type PromoValidationDiscountType =
+  (typeof PromoValidationDiscountType)[keyof typeof PromoValidationDiscountType];
+
+export const PromoValidationDiscountType = {
+  percentage: "percentage",
+  fixed: "fixed",
+} as const;
+
+export interface PromoValidation {
+  valid: boolean;
+  code: string;
+  discountType: PromoValidationDiscountType;
+  discountValue: number;
+  discountAmount: number;
+  message: string;
 }
 
 export interface AddToWishlistRequest {
   sessionId: string;
   productId: number;
-}
-
-export interface OrderItem {
-  id: number;
-  productId: number;
-  productName: string;
-  productImage?: string | null;
-  quantity: number;
-  price: number;
-  size?: string | null;
-  color?: string | null;
-}
-
-export interface ShippingAddress {
-  fullName: string;
-  email: string;
-  phone: string;
-  addressLine1: string;
-  addressLine2?: string | null;
-  city: string;
-  state: string;
-  postalCode: string;
-  country: string;
-}
-
-export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
-
-export const OrderStatus = {
-  pending: "pending",
-  confirmed: "confirmed",
-  processing: "processing",
-  shipped: "shipped",
-  delivered: "delivered",
-  cancelled: "cancelled",
-} as const;
-
-export interface Order {
-  id: number;
-  orderNumber: string;
-  sessionId: string;
-  status: OrderStatus;
-  items: OrderItem[];
-  shippingAddress: ShippingAddress;
-  subtotal: number;
-  shipping: number;
-  total: number;
-  createdAt: string;
 }
 
 export type CreateOrderRequestPaymentMethod =
@@ -178,8 +368,10 @@ export const CreateOrderRequestPaymentMethod = {
 
 export interface CreateOrderRequest {
   sessionId: string;
+  userId?: number | null;
   shippingAddress: ShippingAddress;
   paymentMethod: CreateOrderRequestPaymentMethod;
+  promoCode?: string | null;
 }
 
 export interface Review {
@@ -200,10 +392,139 @@ export interface CreateReviewRequest {
   sessionId: string;
 }
 
+export type SupportTicketCategory =
+  (typeof SupportTicketCategory)[keyof typeof SupportTicketCategory];
+
+export const SupportTicketCategory = {
+  inquiry: "inquiry",
+  complaint: "complaint",
+  feedback: "feedback",
+  return: "return",
+  other: "other",
+} as const;
+
+export type SupportTicketStatus =
+  (typeof SupportTicketStatus)[keyof typeof SupportTicketStatus];
+
+export const SupportTicketStatus = {
+  open: "open",
+  in_progress: "in_progress",
+  resolved: "resolved",
+  closed: "closed",
+} as const;
+
+export type SupportTicketPriority =
+  (typeof SupportTicketPriority)[keyof typeof SupportTicketPriority];
+
+export const SupportTicketPriority = {
+  low: "low",
+  medium: "medium",
+  high: "high",
+  urgent: "urgent",
+} as const;
+
+export interface SupportTicket {
+  id: number;
+  ticketNumber: string;
+  sessionId: string;
+  userId?: number | null;
+  category: SupportTicketCategory;
+  subject: string;
+  description: string;
+  status: SupportTicketStatus;
+  priority: SupportTicketPriority;
+  orderId?: number | null;
+  assignedTo?: number | null;
+  customerName: string;
+  customerEmail: string;
+  resolution?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreateTicketRequestCategory =
+  (typeof CreateTicketRequestCategory)[keyof typeof CreateTicketRequestCategory];
+
+export const CreateTicketRequestCategory = {
+  inquiry: "inquiry",
+  complaint: "complaint",
+  feedback: "feedback",
+  return: "return",
+  other: "other",
+} as const;
+
+export type CreateTicketRequestPriority =
+  (typeof CreateTicketRequestPriority)[keyof typeof CreateTicketRequestPriority];
+
+export const CreateTicketRequestPriority = {
+  low: "low",
+  medium: "medium",
+  high: "high",
+  urgent: "urgent",
+} as const;
+
+export interface CreateTicketRequest {
+  sessionId: string;
+  userId?: number | null;
+  category: CreateTicketRequestCategory;
+  subject: string;
+  description: string;
+  priority: CreateTicketRequestPriority;
+  orderId?: number | null;
+  customerName: string;
+  customerEmail: string;
+}
+
+export type UpdateTicketRequestStatus =
+  (typeof UpdateTicketRequestStatus)[keyof typeof UpdateTicketRequestStatus];
+
+export const UpdateTicketRequestStatus = {
+  open: "open",
+  in_progress: "in_progress",
+  resolved: "resolved",
+  closed: "closed",
+} as const;
+
+export type UpdateTicketRequestPriority =
+  (typeof UpdateTicketRequestPriority)[keyof typeof UpdateTicketRequestPriority];
+
+export const UpdateTicketRequestPriority = {
+  low: "low",
+  medium: "medium",
+  high: "high",
+  urgent: "urgent",
+} as const;
+
+export interface UpdateTicketRequest {
+  status?: UpdateTicketRequestStatus;
+  assignedTo?: number | null;
+  resolution?: string | null;
+  priority?: UpdateTicketRequestPriority;
+}
+
+export type CreatePromotionRequestDiscountType =
+  (typeof CreatePromotionRequestDiscountType)[keyof typeof CreatePromotionRequestDiscountType];
+
+export const CreatePromotionRequestDiscountType = {
+  percentage: "percentage",
+  fixed: "fixed",
+} as const;
+
+export interface CreatePromotionRequest {
+  code: string;
+  title: string;
+  description?: string | null;
+  discountType: CreatePromotionRequestDiscountType;
+  discountValue: number;
+  minOrderValue?: number | null;
+  maxUses?: number | null;
+  isActive: boolean;
+  expiresAt?: string | null;
+}
+
 export type ListProductsParams = {
   categoryId?: number;
-  subcategory?: string;
-  gender?: ListProductsGender;
+  gender?: string;
   search?: string;
   minPrice?: number;
   maxPrice?: number;
@@ -213,16 +534,6 @@ export type ListProductsParams = {
   featured?: boolean;
   newArrival?: boolean;
 };
-
-export type ListProductsGender =
-  (typeof ListProductsGender)[keyof typeof ListProductsGender];
-
-export const ListProductsGender = {
-  men: "men",
-  women: "women",
-  kids: "kids",
-  unisex: "unisex",
-} as const;
 
 export type ListProductsSort =
   (typeof ListProductsSort)[keyof typeof ListProductsSort];
@@ -234,7 +545,23 @@ export const ListProductsSort = {
   popular: "popular",
 } as const;
 
+export type TrackProductViewBody = {
+  sessionId: string;
+  userId?: number | null;
+};
+
+export type GetRecommendationsParams = {
+  sessionId: string;
+  userId?: number;
+  limit?: number;
+};
+
 export type GetCartParams = {
+  sessionId: string;
+};
+
+export type ApplyPromoCodeBody = {
+  code: string;
   sessionId: string;
 };
 
@@ -248,4 +575,76 @@ export type RemoveFromWishlistParams = {
 
 export type ListOrdersParams = {
   sessionId: string;
+};
+
+export type ListTicketsParams = {
+  sessionId?: string;
+  status?: string;
+};
+
+export type AdminListProductsParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+};
+
+export type AdminListOrdersParams = {
+  status?: string;
+  page?: number;
+  limit?: number;
+};
+
+export type AdminUpdateOrderStatusBodyStatus =
+  (typeof AdminUpdateOrderStatusBodyStatus)[keyof typeof AdminUpdateOrderStatusBodyStatus];
+
+export const AdminUpdateOrderStatusBodyStatus = {
+  pending: "pending",
+  confirmed: "confirmed",
+  processing: "processing",
+  shipped: "shipped",
+  delivered: "delivered",
+  cancelled: "cancelled",
+} as const;
+
+export type AdminUpdateOrderStatusBody = {
+  status: AdminUpdateOrderStatusBodyStatus;
+  trackingNumber?: string | null;
+};
+
+export type AdminListUsersParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+};
+
+export type AdminUpdateUserRoleBodyRole =
+  (typeof AdminUpdateUserRoleBodyRole)[keyof typeof AdminUpdateUserRoleBodyRole];
+
+export const AdminUpdateUserRoleBodyRole = {
+  customer: "customer",
+  admin: "admin",
+  support: "support",
+} as const;
+
+export type AdminUpdateUserRoleBody = {
+  role: AdminUpdateUserRoleBodyRole;
+};
+
+export type GetSalesReportParams = {
+  period?: GetSalesReportPeriod;
+};
+
+export type GetSalesReportPeriod =
+  (typeof GetSalesReportPeriod)[keyof typeof GetSalesReportPeriod];
+
+export const GetSalesReportPeriod = {
+  "7d": "7d",
+  "30d": "30d",
+  "90d": "90d",
+  "1y": "1y",
+} as const;
+
+export type ValidatePromoCodeBody = {
+  code: string;
+  subtotal: number;
 };

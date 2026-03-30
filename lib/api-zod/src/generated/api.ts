@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Nexus J E-Commerce Platform API
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 2.0.0
  */
 import * as zod from "zod";
 
@@ -12,6 +12,259 @@ import * as zod from "zod";
  */
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
+});
+
+/**
+ * @summary Register new user
+ */
+export const RegisterBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+  firstName: zod.string(),
+  lastName: zod.string(),
+});
+
+/**
+ * @summary Login
+ */
+export const LoginBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+});
+
+export const LoginResponse = zod.object({
+  token: zod.string(),
+  user: zod.object({
+    id: zod.number(),
+    email: zod.string(),
+    firstName: zod.string(),
+    lastName: zod.string(),
+    role: zod.enum(["customer", "admin", "support"]),
+    phone: zod.string().nullish(),
+    defaultShippingAddress: zod
+      .object({
+        fullName: zod.string(),
+        email: zod.string(),
+        phone: zod.string(),
+        addressLine1: zod.string(),
+        addressLine2: zod.string().nullish(),
+        city: zod.string(),
+        state: zod.string(),
+        postalCode: zod.string(),
+        country: zod.string(),
+      })
+      .nullish(),
+    createdAt: zod.coerce.date(),
+  }),
+});
+
+/**
+ * @summary Get current user
+ */
+export const GetMeResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  firstName: zod.string(),
+  lastName: zod.string(),
+  role: zod.enum(["customer", "admin", "support"]),
+  phone: zod.string().nullish(),
+  defaultShippingAddress: zod
+    .object({
+      fullName: zod.string(),
+      email: zod.string(),
+      phone: zod.string(),
+      addressLine1: zod.string(),
+      addressLine2: zod.string().nullish(),
+      city: zod.string(),
+      state: zod.string(),
+      postalCode: zod.string(),
+      country: zod.string(),
+    })
+    .nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get user profile
+ */
+export const GetProfileResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  firstName: zod.string(),
+  lastName: zod.string(),
+  role: zod.enum(["customer", "admin", "support"]),
+  phone: zod.string().nullish(),
+  defaultShippingAddress: zod
+    .object({
+      fullName: zod.string(),
+      email: zod.string(),
+      phone: zod.string(),
+      addressLine1: zod.string(),
+      addressLine2: zod.string().nullish(),
+      city: zod.string(),
+      state: zod.string(),
+      postalCode: zod.string(),
+      country: zod.string(),
+    })
+    .nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update user profile
+ */
+export const UpdateProfileBody = zod.object({
+  firstName: zod.string().optional(),
+  lastName: zod.string().optional(),
+  phone: zod.string().nullish(),
+  defaultShippingAddress: zod
+    .object({
+      fullName: zod.string(),
+      email: zod.string(),
+      phone: zod.string(),
+      addressLine1: zod.string(),
+      addressLine2: zod.string().nullish(),
+      city: zod.string(),
+      state: zod.string(),
+      postalCode: zod.string(),
+      country: zod.string(),
+    })
+    .nullish(),
+});
+
+export const UpdateProfileResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  firstName: zod.string(),
+  lastName: zod.string(),
+  role: zod.enum(["customer", "admin", "support"]),
+  phone: zod.string().nullish(),
+  defaultShippingAddress: zod
+    .object({
+      fullName: zod.string(),
+      email: zod.string(),
+      phone: zod.string(),
+      addressLine1: zod.string(),
+      addressLine2: zod.string().nullish(),
+      city: zod.string(),
+      state: zod.string(),
+      postalCode: zod.string(),
+      country: zod.string(),
+    })
+    .nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get customer dashboard data
+ */
+export const GetDashboardResponse = zod.object({
+  recentOrders: zod.array(
+    zod.object({
+      id: zod.number(),
+      orderNumber: zod.string(),
+      sessionId: zod.string(),
+      userId: zod.number().nullish(),
+      status: zod.enum([
+        "pending",
+        "confirmed",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+      ]),
+      trackingNumber: zod.string().nullish(),
+      items: zod.array(
+        zod.object({
+          id: zod.number(),
+          productId: zod.number(),
+          productName: zod.string(),
+          productImage: zod.string().nullish(),
+          quantity: zod.number(),
+          price: zod.number(),
+          size: zod.string().nullish(),
+          color: zod.string().nullish(),
+        }),
+      ),
+      shippingAddress: zod.object({
+        fullName: zod.string(),
+        email: zod.string(),
+        phone: zod.string(),
+        addressLine1: zod.string(),
+        addressLine2: zod.string().nullish(),
+        city: zod.string(),
+        state: zod.string(),
+        postalCode: zod.string(),
+        country: zod.string(),
+      }),
+      subtotal: zod.number(),
+      discount: zod.number(),
+      shipping: zod.number(),
+      total: zod.number(),
+      promoCode: zod.string().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  wishlistItems: zod.array(
+    zod.object({
+      id: zod.number(),
+      productId: zod.number(),
+      productName: zod.string(),
+      productImage: zod.string().nullish(),
+      price: zod.number(),
+      salePrice: zod.number().nullish(),
+      sessionId: zod.string(),
+    }),
+  ),
+  recommendations: zod.array(
+    zod.object({
+      id: zod.number(),
+      name: zod.string(),
+      slug: zod.string(),
+      price: zod.number(),
+      salePrice: zod.number().nullish(),
+      categoryId: zod.number(),
+      categoryName: zod.string(),
+      gender: zod.string().nullish(),
+      brand: zod.string().nullish(),
+      isFeatured: zod.boolean(),
+      isNewArrival: zod.boolean(),
+      rating: zod.number().nullish(),
+      reviewCount: zod.number(),
+      primaryImage: zod.string().nullish(),
+      tags: zod.array(zod.string()).optional(),
+    }),
+  ),
+  activePromotions: zod.array(
+    zod.object({
+      id: zod.number(),
+      code: zod.string(),
+      title: zod.string(),
+      description: zod.string().nullish(),
+      discountType: zod.enum(["percentage", "fixed"]),
+      discountValue: zod.number(),
+      minOrderValue: zod.number().nullish(),
+      maxUses: zod.number().nullish(),
+      usedCount: zod.number(),
+      isActive: zod.boolean(),
+      expiresAt: zod.coerce.date().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  totalOrders: zod.number(),
+  totalSpent: zod.number(),
+});
+
+/**
+ * @summary Change password
+ */
+export const ChangePasswordBody = zod.object({
+  currentPassword: zod.string(),
+  newPassword: zod.string(),
+});
+
+export const ChangePasswordResponse = zod.object({
+  message: zod.string(),
 });
 
 /**
@@ -36,8 +289,7 @@ export const listProductsQueryLimitDefault = 24;
 
 export const ListProductsQueryParams = zod.object({
   categoryId: zod.coerce.number().optional(),
-  subcategory: zod.coerce.string().optional(),
-  gender: zod.enum(["men", "women", "kids", "unisex"]).optional(),
+  gender: zod.coerce.string().optional(),
   search: zod.coerce.string().optional(),
   minPrice: zod.coerce.number().optional(),
   maxPrice: zod.coerce.number().optional(),
@@ -145,7 +397,55 @@ export const GetProductResponse = zod
   );
 
 /**
- * @summary Get cart items
+ * @summary Track product view for recommendations
+ */
+export const TrackProductViewParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const TrackProductViewBody = zod.object({
+  sessionId: zod.string(),
+  userId: zod.number().nullish(),
+});
+
+export const TrackProductViewResponse = zod.object({
+  message: zod.string(),
+});
+
+/**
+ * @summary Get personalized product recommendations
+ */
+export const getRecommendationsQueryLimitDefault = 8;
+
+export const GetRecommendationsQueryParams = zod.object({
+  sessionId: zod.coerce.string(),
+  userId: zod.coerce.number().optional(),
+  limit: zod.coerce.number().default(getRecommendationsQueryLimitDefault),
+});
+
+export const GetRecommendationsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  slug: zod.string(),
+  price: zod.number(),
+  salePrice: zod.number().nullish(),
+  categoryId: zod.number(),
+  categoryName: zod.string(),
+  gender: zod.string().nullish(),
+  brand: zod.string().nullish(),
+  isFeatured: zod.boolean(),
+  isNewArrival: zod.boolean(),
+  rating: zod.number().nullish(),
+  reviewCount: zod.number(),
+  primaryImage: zod.string().nullish(),
+  tags: zod.array(zod.string()).optional(),
+});
+export const GetRecommendationsResponse = zod.array(
+  GetRecommendationsResponseItem,
+);
+
+/**
+ * @summary Get cart
  */
 export const GetCartQueryParams = zod.object({
   sessionId: zod.coerce.string(),
@@ -168,12 +468,14 @@ export const GetCartResponse = zod.object({
   ),
   itemCount: zod.number(),
   subtotal: zod.number(),
+  discount: zod.number(),
   shipping: zod.number(),
   total: zod.number(),
+  promoCode: zod.string().nullish(),
 });
 
 /**
- * @summary Add item to cart
+ * @summary Add to cart
  */
 export const AddToCartBody = zod.object({
   sessionId: zod.string(),
@@ -199,8 +501,27 @@ export const AddToCartResponse = zod.object({
   ),
   itemCount: zod.number(),
   subtotal: zod.number(),
+  discount: zod.number(),
   shipping: zod.number(),
   total: zod.number(),
+  promoCode: zod.string().nullish(),
+});
+
+/**
+ * @summary Apply promo code to cart
+ */
+export const ApplyPromoCodeBody = zod.object({
+  code: zod.string(),
+  sessionId: zod.string(),
+});
+
+export const ApplyPromoCodeResponse = zod.object({
+  valid: zod.boolean(),
+  code: zod.string(),
+  discountType: zod.enum(["percentage", "fixed"]),
+  discountValue: zod.number(),
+  discountAmount: zod.number(),
+  message: zod.string(),
 });
 
 /**
@@ -228,7 +549,7 @@ export const UpdateCartItemResponse = zod.object({
 });
 
 /**
- * @summary Remove item from cart
+ * @summary Remove cart item
  */
 export const RemoveCartItemParams = zod.object({
   itemId: zod.coerce.number(),
@@ -253,7 +574,7 @@ export const GetWishlistResponseItem = zod.object({
 export const GetWishlistResponse = zod.array(GetWishlistResponseItem);
 
 /**
- * @summary Add product to wishlist
+ * @summary Add to wishlist
  */
 export const AddToWishlistBody = zod.object({
   sessionId: zod.string(),
@@ -282,7 +603,7 @@ export const RemoveFromWishlistQueryParams = zod.object({
 });
 
 /**
- * @summary List orders for a session
+ * @summary List orders
  */
 export const ListOrdersQueryParams = zod.object({
   sessionId: zod.coerce.string(),
@@ -292,6 +613,7 @@ export const ListOrdersResponseItem = zod.object({
   id: zod.number(),
   orderNumber: zod.string(),
   sessionId: zod.string(),
+  userId: zod.number().nullish(),
   status: zod.enum([
     "pending",
     "confirmed",
@@ -300,6 +622,7 @@ export const ListOrdersResponseItem = zod.object({
     "delivered",
     "cancelled",
   ]),
+  trackingNumber: zod.string().nullish(),
   items: zod.array(
     zod.object({
       id: zod.number(),
@@ -324,17 +647,20 @@ export const ListOrdersResponseItem = zod.object({
     country: zod.string(),
   }),
   subtotal: zod.number(),
+  discount: zod.number(),
   shipping: zod.number(),
   total: zod.number(),
+  promoCode: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 export const ListOrdersResponse = zod.array(ListOrdersResponseItem);
 
 /**
- * @summary Create a new order
+ * @summary Create order
  */
 export const CreateOrderBody = zod.object({
   sessionId: zod.string(),
+  userId: zod.number().nullish(),
   shippingAddress: zod.object({
     fullName: zod.string(),
     email: zod.string(),
@@ -347,10 +673,11 @@ export const CreateOrderBody = zod.object({
     country: zod.string(),
   }),
   paymentMethod: zod.enum(["card", "cod"]),
+  promoCode: zod.string().nullish(),
 });
 
 /**
- * @summary Get order by ID
+ * @summary Get order
  */
 export const GetOrderParams = zod.object({
   id: zod.coerce.number(),
@@ -360,6 +687,7 @@ export const GetOrderResponse = zod.object({
   id: zod.number(),
   orderNumber: zod.string(),
   sessionId: zod.string(),
+  userId: zod.number().nullish(),
   status: zod.enum([
     "pending",
     "confirmed",
@@ -368,6 +696,7 @@ export const GetOrderResponse = zod.object({
     "delivered",
     "cancelled",
   ]),
+  trackingNumber: zod.string().nullish(),
   items: zod.array(
     zod.object({
       id: zod.number(),
@@ -392,13 +721,15 @@ export const GetOrderResponse = zod.object({
     country: zod.string(),
   }),
   subtotal: zod.number(),
+  discount: zod.number(),
   shipping: zod.number(),
   total: zod.number(),
+  promoCode: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
 /**
- * @summary List reviews for a product
+ * @summary List reviews
  */
 export const ListReviewsParams = zod.object({
   productId: zod.coerce.number(),
@@ -416,7 +747,7 @@ export const ListReviewsResponseItem = zod.object({
 export const ListReviewsResponse = zod.array(ListReviewsResponseItem);
 
 /**
- * @summary Create a product review
+ * @summary Create review
  */
 export const CreateReviewParams = zod.object({
   productId: zod.coerce.number(),
@@ -428,4 +759,578 @@ export const CreateReviewBody = zod.object({
   title: zod.string().nullish(),
   body: zod.string(),
   sessionId: zod.string(),
+});
+
+/**
+ * @summary List support tickets (own or all if admin)
+ */
+export const ListTicketsQueryParams = zod.object({
+  sessionId: zod.coerce.string().optional(),
+  status: zod.coerce.string().optional(),
+});
+
+export const ListTicketsResponseItem = zod.object({
+  id: zod.number(),
+  ticketNumber: zod.string(),
+  sessionId: zod.string(),
+  userId: zod.number().nullish(),
+  category: zod.enum(["inquiry", "complaint", "feedback", "return", "other"]),
+  subject: zod.string(),
+  description: zod.string(),
+  status: zod.enum(["open", "in_progress", "resolved", "closed"]),
+  priority: zod.enum(["low", "medium", "high", "urgent"]),
+  orderId: zod.number().nullish(),
+  assignedTo: zod.number().nullish(),
+  customerName: zod.string(),
+  customerEmail: zod.string(),
+  resolution: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListTicketsResponse = zod.array(ListTicketsResponseItem);
+
+/**
+ * @summary Create support ticket
+ */
+export const CreateTicketBody = zod.object({
+  sessionId: zod.string(),
+  userId: zod.number().nullish(),
+  category: zod.enum(["inquiry", "complaint", "feedback", "return", "other"]),
+  subject: zod.string(),
+  description: zod.string(),
+  priority: zod.enum(["low", "medium", "high", "urgent"]),
+  orderId: zod.number().nullish(),
+  customerName: zod.string(),
+  customerEmail: zod.string(),
+});
+
+/**
+ * @summary Get ticket by ID
+ */
+export const GetTicketParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetTicketResponse = zod.object({
+  id: zod.number(),
+  ticketNumber: zod.string(),
+  sessionId: zod.string(),
+  userId: zod.number().nullish(),
+  category: zod.enum(["inquiry", "complaint", "feedback", "return", "other"]),
+  subject: zod.string(),
+  description: zod.string(),
+  status: zod.enum(["open", "in_progress", "resolved", "closed"]),
+  priority: zod.enum(["low", "medium", "high", "urgent"]),
+  orderId: zod.number().nullish(),
+  assignedTo: zod.number().nullish(),
+  customerName: zod.string(),
+  customerEmail: zod.string(),
+  resolution: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update ticket status (admin/support)
+ */
+export const UpdateTicketParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateTicketBody = zod.object({
+  status: zod.enum(["open", "in_progress", "resolved", "closed"]).optional(),
+  assignedTo: zod.number().nullish(),
+  resolution: zod.string().nullish(),
+  priority: zod.enum(["low", "medium", "high", "urgent"]).optional(),
+});
+
+export const UpdateTicketResponse = zod.object({
+  id: zod.number(),
+  ticketNumber: zod.string(),
+  sessionId: zod.string(),
+  userId: zod.number().nullish(),
+  category: zod.enum(["inquiry", "complaint", "feedback", "return", "other"]),
+  subject: zod.string(),
+  description: zod.string(),
+  status: zod.enum(["open", "in_progress", "resolved", "closed"]),
+  priority: zod.enum(["low", "medium", "high", "urgent"]),
+  orderId: zod.number().nullish(),
+  assignedTo: zod.number().nullish(),
+  customerName: zod.string(),
+  customerEmail: zod.string(),
+  resolution: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Admin dashboard stats
+ */
+export const GetAdminDashboardResponse = zod.object({
+  totalRevenue: zod.number(),
+  totalOrders: zod.number(),
+  totalUsers: zod.number(),
+  totalProducts: zod.number(),
+  recentOrders: zod.array(
+    zod.object({
+      id: zod.number(),
+      orderNumber: zod.string(),
+      sessionId: zod.string(),
+      userId: zod.number().nullish(),
+      status: zod.enum([
+        "pending",
+        "confirmed",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+      ]),
+      trackingNumber: zod.string().nullish(),
+      items: zod.array(
+        zod.object({
+          id: zod.number(),
+          productId: zod.number(),
+          productName: zod.string(),
+          productImage: zod.string().nullish(),
+          quantity: zod.number(),
+          price: zod.number(),
+          size: zod.string().nullish(),
+          color: zod.string().nullish(),
+        }),
+      ),
+      shippingAddress: zod.object({
+        fullName: zod.string(),
+        email: zod.string(),
+        phone: zod.string(),
+        addressLine1: zod.string(),
+        addressLine2: zod.string().nullish(),
+        city: zod.string(),
+        state: zod.string(),
+        postalCode: zod.string(),
+        country: zod.string(),
+      }),
+      subtotal: zod.number(),
+      discount: zod.number(),
+      shipping: zod.number(),
+      total: zod.number(),
+      promoCode: zod.string().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  revenueByDay: zod.array(
+    zod.object({
+      date: zod.string(),
+      revenue: zod.number(),
+      orders: zod.number(),
+    }),
+  ),
+  topProducts: zod.array(
+    zod.object({
+      productId: zod.number(),
+      productName: zod.string(),
+      totalSold: zod.number(),
+      revenue: zod.number(),
+    }),
+  ),
+  ordersByStatus: zod.array(
+    zod.object({
+      status: zod.string(),
+      count: zod.number(),
+    }),
+  ),
+  openTickets: zod.number(),
+});
+
+/**
+ * @summary Admin list products
+ */
+export const adminListProductsQueryPageDefault = 1;
+export const adminListProductsQueryLimitDefault = 20;
+
+export const AdminListProductsQueryParams = zod.object({
+  page: zod.coerce.number().default(adminListProductsQueryPageDefault),
+  limit: zod.coerce.number().default(adminListProductsQueryLimitDefault),
+  search: zod.coerce.string().optional(),
+});
+
+export const AdminListProductsResponse = zod.object({
+  products: zod.array(
+    zod.object({
+      id: zod.number(),
+      name: zod.string(),
+      slug: zod.string(),
+      price: zod.number(),
+      salePrice: zod.number().nullish(),
+      categoryId: zod.number(),
+      categoryName: zod.string(),
+      gender: zod.string().nullish(),
+      brand: zod.string().nullish(),
+      isFeatured: zod.boolean(),
+      isNewArrival: zod.boolean(),
+      rating: zod.number().nullish(),
+      reviewCount: zod.number(),
+      primaryImage: zod.string().nullish(),
+      tags: zod.array(zod.string()).optional(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  limit: zod.number(),
+  totalPages: zod.number(),
+});
+
+/**
+ * @summary Create product
+ */
+export const AdminCreateProductBody = zod.object({
+  name: zod.string(),
+  slug: zod.string(),
+  description: zod.string().nullish(),
+  price: zod.number(),
+  salePrice: zod.number().nullish(),
+  categoryId: zod.number(),
+  gender: zod.string().nullish(),
+  brand: zod.string().nullish(),
+  material: zod.string().nullish(),
+  isFeatured: zod.boolean(),
+  isNewArrival: zod.boolean(),
+  primaryImageUrl: zod.string().nullish(),
+  tags: zod.array(zod.string()).optional(),
+});
+
+/**
+ * @summary Update product
+ */
+export const AdminUpdateProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateProductBody = zod.object({
+  name: zod.string(),
+  slug: zod.string(),
+  description: zod.string().nullish(),
+  price: zod.number(),
+  salePrice: zod.number().nullish(),
+  categoryId: zod.number(),
+  gender: zod.string().nullish(),
+  brand: zod.string().nullish(),
+  material: zod.string().nullish(),
+  isFeatured: zod.boolean(),
+  isNewArrival: zod.boolean(),
+  primaryImageUrl: zod.string().nullish(),
+  tags: zod.array(zod.string()).optional(),
+});
+
+export const AdminUpdateProductResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  slug: zod.string(),
+  price: zod.number(),
+  salePrice: zod.number().nullish(),
+  categoryId: zod.number(),
+  categoryName: zod.string(),
+  gender: zod.string().nullish(),
+  brand: zod.string().nullish(),
+  isFeatured: zod.boolean(),
+  isNewArrival: zod.boolean(),
+  rating: zod.number().nullish(),
+  reviewCount: zod.number(),
+  primaryImage: zod.string().nullish(),
+  tags: zod.array(zod.string()).optional(),
+});
+
+/**
+ * @summary Delete product
+ */
+export const AdminDeleteProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Admin list all orders
+ */
+export const adminListOrdersQueryPageDefault = 1;
+export const adminListOrdersQueryLimitDefault = 20;
+
+export const AdminListOrdersQueryParams = zod.object({
+  status: zod.coerce.string().optional(),
+  page: zod.coerce.number().default(adminListOrdersQueryPageDefault),
+  limit: zod.coerce.number().default(adminListOrdersQueryLimitDefault),
+});
+
+export const AdminListOrdersResponseItem = zod.object({
+  id: zod.number(),
+  orderNumber: zod.string(),
+  sessionId: zod.string(),
+  userId: zod.number().nullish(),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "processing",
+    "shipped",
+    "delivered",
+    "cancelled",
+  ]),
+  trackingNumber: zod.string().nullish(),
+  items: zod.array(
+    zod.object({
+      id: zod.number(),
+      productId: zod.number(),
+      productName: zod.string(),
+      productImage: zod.string().nullish(),
+      quantity: zod.number(),
+      price: zod.number(),
+      size: zod.string().nullish(),
+      color: zod.string().nullish(),
+    }),
+  ),
+  shippingAddress: zod.object({
+    fullName: zod.string(),
+    email: zod.string(),
+    phone: zod.string(),
+    addressLine1: zod.string(),
+    addressLine2: zod.string().nullish(),
+    city: zod.string(),
+    state: zod.string(),
+    postalCode: zod.string(),
+    country: zod.string(),
+  }),
+  subtotal: zod.number(),
+  discount: zod.number(),
+  shipping: zod.number(),
+  total: zod.number(),
+  promoCode: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const AdminListOrdersResponse = zod.array(AdminListOrdersResponseItem);
+
+/**
+ * @summary Update order status
+ */
+export const AdminUpdateOrderStatusParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateOrderStatusBody = zod.object({
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "processing",
+    "shipped",
+    "delivered",
+    "cancelled",
+  ]),
+  trackingNumber: zod.string().nullish(),
+});
+
+export const AdminUpdateOrderStatusResponse = zod.object({
+  id: zod.number(),
+  orderNumber: zod.string(),
+  sessionId: zod.string(),
+  userId: zod.number().nullish(),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "processing",
+    "shipped",
+    "delivered",
+    "cancelled",
+  ]),
+  trackingNumber: zod.string().nullish(),
+  items: zod.array(
+    zod.object({
+      id: zod.number(),
+      productId: zod.number(),
+      productName: zod.string(),
+      productImage: zod.string().nullish(),
+      quantity: zod.number(),
+      price: zod.number(),
+      size: zod.string().nullish(),
+      color: zod.string().nullish(),
+    }),
+  ),
+  shippingAddress: zod.object({
+    fullName: zod.string(),
+    email: zod.string(),
+    phone: zod.string(),
+    addressLine1: zod.string(),
+    addressLine2: zod.string().nullish(),
+    city: zod.string(),
+    state: zod.string(),
+    postalCode: zod.string(),
+    country: zod.string(),
+  }),
+  subtotal: zod.number(),
+  discount: zod.number(),
+  shipping: zod.number(),
+  total: zod.number(),
+  promoCode: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Admin list users
+ */
+export const adminListUsersQueryPageDefault = 1;
+export const adminListUsersQueryLimitDefault = 20;
+
+export const AdminListUsersQueryParams = zod.object({
+  page: zod.coerce.number().default(adminListUsersQueryPageDefault),
+  limit: zod.coerce.number().default(adminListUsersQueryLimitDefault),
+  search: zod.coerce.string().optional(),
+});
+
+export const AdminListUsersResponse = zod.object({
+  users: zod.array(
+    zod.object({
+      id: zod.number(),
+      email: zod.string(),
+      firstName: zod.string(),
+      lastName: zod.string(),
+      role: zod.enum(["customer", "admin", "support"]),
+      phone: zod.string().nullish(),
+      defaultShippingAddress: zod
+        .object({
+          fullName: zod.string(),
+          email: zod.string(),
+          phone: zod.string(),
+          addressLine1: zod.string(),
+          addressLine2: zod.string().nullish(),
+          city: zod.string(),
+          state: zod.string(),
+          postalCode: zod.string(),
+          country: zod.string(),
+        })
+        .nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  totalPages: zod.number(),
+});
+
+/**
+ * @summary Update user role
+ */
+export const AdminUpdateUserRoleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateUserRoleBody = zod.object({
+  role: zod.enum(["customer", "admin", "support"]),
+});
+
+export const AdminUpdateUserRoleResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  firstName: zod.string(),
+  lastName: zod.string(),
+  role: zod.enum(["customer", "admin", "support"]),
+  phone: zod.string().nullish(),
+  defaultShippingAddress: zod
+    .object({
+      fullName: zod.string(),
+      email: zod.string(),
+      phone: zod.string(),
+      addressLine1: zod.string(),
+      addressLine2: zod.string().nullish(),
+      city: zod.string(),
+      state: zod.string(),
+      postalCode: zod.string(),
+      country: zod.string(),
+    })
+    .nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Sales report
+ */
+export const getSalesReportQueryPeriodDefault = `30d`;
+
+export const GetSalesReportQueryParams = zod.object({
+  period: zod
+    .enum(["7d", "30d", "90d", "1y"])
+    .default(getSalesReportQueryPeriodDefault),
+});
+
+export const GetSalesReportResponse = zod.object({
+  period: zod.string(),
+  totalRevenue: zod.number(),
+  totalOrders: zod.number(),
+  averageOrderValue: zod.number(),
+  revenueByDay: zod.array(
+    zod.object({
+      date: zod.string(),
+      revenue: zod.number(),
+      orders: zod.number(),
+    }),
+  ),
+  topCategories: zod.array(
+    zod.object({
+      categoryName: zod.string(),
+      revenue: zod.number(),
+      orders: zod.number(),
+    }),
+  ),
+  topProducts: zod.array(
+    zod.object({
+      productId: zod.number(),
+      productName: zod.string(),
+      totalSold: zod.number(),
+      revenue: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary List active promotions
+ */
+export const ListPromotionsResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  discountType: zod.enum(["percentage", "fixed"]),
+  discountValue: zod.number(),
+  minOrderValue: zod.number().nullish(),
+  maxUses: zod.number().nullish(),
+  usedCount: zod.number(),
+  isActive: zod.boolean(),
+  expiresAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListPromotionsResponse = zod.array(ListPromotionsResponseItem);
+
+/**
+ * @summary Create promotion (admin)
+ */
+export const CreatePromotionBody = zod.object({
+  code: zod.string(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  discountType: zod.enum(["percentage", "fixed"]),
+  discountValue: zod.number(),
+  minOrderValue: zod.number().nullish(),
+  maxUses: zod.number().nullish(),
+  isActive: zod.boolean(),
+  expiresAt: zod.coerce.date().nullish(),
+});
+
+/**
+ * @summary Validate promo code
+ */
+export const ValidatePromoCodeBody = zod.object({
+  code: zod.string(),
+  subtotal: zod.number(),
+});
+
+export const ValidatePromoCodeResponse = zod.object({
+  valid: zod.boolean(),
+  code: zod.string(),
+  discountType: zod.enum(["percentage", "fixed"]),
+  discountValue: zod.number(),
+  discountAmount: zod.number(),
+  message: zod.string(),
 });

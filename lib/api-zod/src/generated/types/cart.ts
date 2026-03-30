@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Nexus J E-Commerce Platform API
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 2.0.0
  */
 import type { CartItem } from "./cartItem";
 
@@ -11,6 +11,8 @@ export interface Cart {
   items: CartItem[];
   itemCount: number;
   subtotal: number;
+  discount: number;
   shipping: number;
   total: number;
+  promoCode?: string | null;
 }
